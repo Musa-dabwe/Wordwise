@@ -124,7 +124,7 @@ object Views {
             </ul>
 
             <h2>Choosing a Model</h2>
-            <p>WordWise runs on <strong>OpenRouter</strong>. By default it uses the free models router, so it costs nothing. To pick a different model, open <strong>Settings</strong> and either choose one from the searchable list or paste a model path such as <code>anthropic/claude-3.5-sonnet</code> into the <strong>AI MODEL</strong> field.</p>
+            <p>WordWise runs on <strong>OpenRouter</strong>. By default it uses the free models router, so it costs nothing. To pick a different model, open <strong>Settings</strong> and either choose one from the searchable list or paste a model path such as <code>anthropic/claude-3.5-sonnet</code> into the <strong>Model</strong> field.</p>
             <p>Paid models use your OpenRouter account's own billing. If a model needs a subscription or is otherwise unavailable to your account, OpenRouter returns an error and WordWise leaves your text untouched.</p>
 
             <h2>How it works</h2>
@@ -148,7 +148,7 @@ object Views {
             <ul>
               <li><strong>Key at rest</strong> - your OpenRouter key is stored with <code>EncryptedSharedPreferences</code> (AES-256-GCM / AES-256-SIV), using a key that never leaves the device keystore.</li>
               <li><strong>Key is write-only</strong> - the key is never rendered back into this page, and there is no way to read it out of the app. Once saved, the settings screen only tells you that a key exists.</li>
-              <li><strong>No local write surface</strong> - the on-device server only serves display pages. Reading your key and saving the key, model or theme all happen inside the app, not over the local network socket.</li>
+              <li><strong>No local write surface</strong> - the on-device server only serves display pages. Reading your key and saving the key or model all happen inside the app, not over the local network socket.</li>
               <li><strong>In transit</strong> - text and key are sent only to <code>openrouter.ai</code> over TLS; cleartext traffic is blocked everywhere else.</li>
               <li><strong>No retention</strong> - text lives in memory only for the request. Never logged, cached, or stored.</li>
               <li><strong>Sensitive fields</strong> - password and web-password inputs are never read.</li>

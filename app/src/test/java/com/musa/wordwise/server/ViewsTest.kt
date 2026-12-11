@@ -286,6 +286,8 @@ class ViewsTest {
         assertTrue(html.contains("Security"))
         assertFalse("no key material on the about screen", html.contains("sk-or-"))
         assertFalse("the about screen has no inputs", html.contains("<input"))
+        assertFalse("the about screen must not mention the removed theme", html.contains("theme"))
+        assertFalse("the about screen must not name the removed AI MODEL field", html.contains("AI MODEL"))
     }
 
     // ---- 9. every inline handler exists in the shell script ----
