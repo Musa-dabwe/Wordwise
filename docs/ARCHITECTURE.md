@@ -26,7 +26,8 @@ graph TD
     subgraph App Logic
         GFS -- reads key --> AKR[ApiKeyRepository]
         GFS -- fixGrammar(text, apiKey) --> AIC[AiClient]
-        BR[WwNative bridge] -- saves key/model --> AKR
+        BR[WwNative bridge] -- saves key --> AKR
+        BR -- saves model --> PR[Prefs]
     end
 
     AIC -- TLS · Bearer token --> OR[OpenRouter API]
