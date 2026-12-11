@@ -1,6 +1,6 @@
 // Extracts the inline <script> from Shell.kt (stubbing the Kotlin
 // interpolations), syntax-checks it with `node --check`, evals it under the
-// harness DOM, and asserts the shipped key-state/model/theme behaviors.
+// harness DOM, and asserts the shipped key-state/model behaviors.
 'use strict';
 
 const test = require('node:test');
@@ -286,4 +286,17 @@ test('16 wwChooseModel toast uses sentence-case Save model copy', () => {
   wwChooseModel({ currentTarget: b });
   assert.strictEqual($('model-input').value, 'a/b');
   assert.strictEqual($('toast').textContent, 'Model selected — tap Save model to apply');
+});
+
+test('17 rendered model row check contains an svg child', () => {
+  loadScript(makeBridge());
+  globalThis.WW_MODELS = [{ id: 'openrouter/free', name: 'Free Models Router', free: true }];
+  $('model-search').value = '';
+  $('model-input').value = 'openrouter/free';
+  wwFilterModels();
+  const row = $('model-rows').querySelector('.ww-row');
+  assert.ok(row, 'a model row must be rendered');
+  const check = row.querySelector('.check');
+  assert.ok(check, 'the model row must have a check element');
+  assert.ok(check.querySelector('svg') !== null, 'the check element must contain an svg child');
 });

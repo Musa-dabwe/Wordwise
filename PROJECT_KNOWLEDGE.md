@@ -32,7 +32,7 @@ WordWise is a system-wide accessibility-based utility for Android that provides 
 │           │   └── network_security_config.xml     # Strict TLS and cleartext traffic policy
 │           └── values/
 │               ├── strings.xml    # Localized strings, command labels, and AI prompts
-│               ├── themes.xml     # Material3 Dark theme configuration
+│               ├── themes.xml     # Minimal native theme matching the Ink canvas (#060606)
 │               └── colors.xml     # Custom WordWise (ww_) color tokens
 ├── docs/
 │   ├── ARCHITECTURE.md            # High-level design documentation and component map
@@ -46,7 +46,7 @@ WordWise is a system-wide accessibility-based utility for Android that provides 
 ## 3. ARCHITECTURE & DESIGN PATTERNS
 - **Overall Pattern:** Minimalist Activity + Service architecture. Does not use MVVM/ViewModel to keep the memory footprint low for a persistent background service.
 - **Layer Breakdown:**
-    - **UI Layer:** htmx web frontend (Poet pastel design system) served by an embedded Ktor CIO server (`server/WwServer.kt`, `127.0.0.1:8977`) into a fullscreen WebView hosted by `MainActivity`. `WordWiseApp` starts the server at process launch. See `docs/FRONTEND_MIGRATION.md`.
+    - **UI Layer:** htmx web frontend in the Ink design system (canvas `#060606`, surface `#1c1c1c`, raised `#282828`, single amber accent `#ffae61`) served by an embedded Ktor CIO server (`server/WwServer.kt`, `127.0.0.1:8977`) into a fullscreen WebView hosted by `MainActivity`. `WordWiseApp` starts the server at process launch. See `docs/FRONTEND_MIGRATION.md`.
     - **Service Layer:** `GrammarFixService` acts as the system-wide orchestrator, monitoring accessibility events.
     - **Network Layer:** `AiClient` encapsulates Gemini API logic using a shared OkHttp singleton.
     - **Data Layer:** `ApiKeyRepository` manages persistent secure storage.
@@ -111,20 +111,20 @@ WordWise is a system-wide accessibility-based utility for Android that provides 
     - Waits for the embedded server port, then loads `http://127.0.0.1:8977/`.
     - Serves `/assets/*` straight from the APK via `shouldInterceptRequest`.
     - Opens non-localhost links (AI Studio) in the external browser.
-    - `WwNative.setStatusBarColor` JS bridge keeps the status bar on the accent color.
+    - The `WwNative` JS bridge exposes `hasApiKey`, `saveApiKey`, `clearApiKey`, `getModel`, `setModel`, and `openAccessibilitySettings`; all secret reads and settings writes go through it. The status bar is fixed dark (`#060606`, set in `onCreate`).
     - Hardware back → `wwBack()` in JS (settings → home → background).
 - **Dependencies:** `WwServer`, `Prefs`.
 - **Gotchas:** Service status is polled every 2s by the frontend (`GET /api/status`), so no `onResume` refresh is needed.
 
 **WwServer / Shell / Views**
 - **Path:** `app/src/main/kotlin/com/musa/wordwise/server/`
-- **Role:** Embedded Ktor CIO server on `127.0.0.1:8977` serving the Poet pastel design system (Shell CSS/JS + htmx), server-rendered Home/Settings screens, live status JSON, and the key/model/accent/tint API.
+- **Role:** Embedded Ktor CIO server on `127.0.0.1:8977` serving the Ink design system (Shell CSS/JS + htmx). GET-only routes: `GET /`, `GET /assets/{name}`, `GET /screens/home`, `GET /screens/about`, `GET /api/status`, `GET /api/models`. The API key is write-only via the `WwNative` bridge and is never rendered by the server; the model is read and written through the bridge too.
 - **State it owns:** `accessibilitySettingsRequester` (set by MainActivity to fire the system settings intent).
 - **Gotchas:** Port is 8977 (not 8080) so WordWise and PoetMusic can coexist on one device. Cleartext HTTP is allowed only for `127.0.0.1` in `network_security_config.xml`.
 
 **Prefs**
 - **Path:** `app/src/main/kotlin/com/musa/wordwise/data/Prefs.kt`
-- **Role:** Plain SharedPreferences (`wordwise_prefs`) for the selected Gemini model, accent color, and canvas tint. `GrammarFixService` reads the model from here.
+- **Role:** Plain SharedPreferences (`wordwise_prefs`) storing only the selected OpenRouter model. `GrammarFixService` reads the model from here.
 
 ---
 
@@ -164,7 +164,7 @@ AiClient receives HTTP 429 (Rate Limit) or 401 (Auth)
 | OkHttp | 4.12.0 | HTTP client | AiClient.kt | Shared singleton client |
 | kotlinx-serialization | 1.6.3 | JSON parsing | AiClient.kt | Tree-based parsing |
 | security-crypto | 1.0.0 | Encryption | ApiKeyRepository.kt | AES-256-GCM / SIV |
-| Material Components | 1.12.0 | UI Components | activity_main.xml | Material3 Theme |
+| AppCompat | 1.7.1 | Native window chrome only; the live UI is the Ink WebView frontend | MainActivity.kt, themes.xml | Minimal native theme matching the Ink canvas |
 | Gemini API | user-selected (default gemini-3.1-flash-lite) | AI Backend | AiClient.kt | Free-tier Flash/Flash-Lite models only |
 
 ---
@@ -205,7 +205,7 @@ AiClient receives HTTP 429 (Rate Limit) or 401 (Auth)
 - **Main Thread Safety:** `AiClient` MUST handle its own context switching to `Dispatchers.IO`. Do not wrap its calls in another `withContext` at the call site.
 - **Memory Management:** Always call `recycle()` on `AccessibilityNodeInfo` to avoid memory leaks. Use the `safeRecycle()` helper.
 - **Prompt Integrity:** The prompt MUST instruct Gemini to return *only* the corrected text with no commentary.
-- **Literal Escaping:** In `strings.xml`, the `?fix` label must be escaped as `\?fix` to avoid being treated as a theme attribute.
+- **Literal Escaping:** In `strings.xml`, the `?fix` label must be escaped as `\?fix` so the leading `?` is not parsed as an attribute reference.
 
 ---
 
@@ -230,7 +230,8 @@ AiClient receives HTTP 429 (Rate Limit) or 401 (Auth)
 ---
 
 ## 13. RECENT CHANGES & EVOLUTION
-- **Frontend Migration (2026-07):** Replaced the XML/ViewBinding UI with an htmx + embedded-Ktor frontend using the PoetMusic pastel design system (4 accents × 3 canvas tints, Outfit font). minSdk raised 23 → 26. See `docs/FRONTEND_MIGRATION.md`.
+- **Frontend Migration (2026-07):** Replaced the XML/ViewBinding UI with an htmx + embedded-Ktor frontend (Outfit font). minSdk raised 23 → 26. See `docs/FRONTEND_MIGRATION.md`.
+- **Ink Makeover (2026-12):** Replaced the former pastel theme system (4 accents × 3 canvas tints) and its theme picker with a single fixed Ink dark design (canvas `#060606`, surface `#1c1c1c`, raised `#282828`, amber accent `#ffae61`). The server is now GET-only; key and model writes go through the `WwNative` bridge, and `Prefs` stores the model only.
 - **Gemini Migration:** Recently moved from `gemini-2.5-flash` to `gemini-2.5-flash-lite` for cost/speed efficiency.
 - **Security Hardening:** Completed a full security audit; 5 critical bugs related to key leakage and sensitive field handling were fixed.
 - **UI Refresh:** Redesigned using Google Stitch to align with Material3 guidelines.

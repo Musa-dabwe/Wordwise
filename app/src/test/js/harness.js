@@ -155,27 +155,12 @@ function freshDocument() {
 
   // Model picker
   node('div', 'model-drop').className = 'ww-drop';
-  const rows = node('div', 'model-rows');
+  node('div', 'model-rows');
   node('input', 'model-search');
   node('input', 'model-input');
   node('span', 'model-label');
   node('div', 'model-empty');
   node('button', 'model-save');
-
-  // Theme picker
-  const themeDrop = node('div', 'theme-drop');
-  themeDrop.className = 'ww-drop';
-  node('span', 'theme-name');
-  node('div', 'theme-swatch');
-  for (const k of ['peach', 'slate']) {
-    const row = new El('button');
-    row.className = 'ww-row';
-    row.setAttribute('data-k', k);
-    const check = new El('span');
-    check.className = 'check';
-    row.appendChild(check);
-    themeDrop.appendChild(row);
-  }
 
   // Status pill
   node('div', 'status-dot');
@@ -194,7 +179,6 @@ function freshDocument() {
     addEventListener(t, fn) { (this._listeners[t] = this._listeners[t] || []).push(fn); },
     dispatchEvent(ev) { (this._listeners[ev.type] || []).forEach(fn => fn(ev)); return true; },
   };
-  void rows;
   return document;
 }
 
@@ -237,7 +221,6 @@ function makeBridge(over = {}) {
     getModel() { return this.model; },
     setModel(id) { this.setModelCalls.push(id); this.model = id; return ''; },
     openAccessibilitySettings() {},
-    setStatusBarColor(hex) { this.statusBarCalls = (this.statusBarCalls || []).concat(hex); },
   };
   return state;
 }

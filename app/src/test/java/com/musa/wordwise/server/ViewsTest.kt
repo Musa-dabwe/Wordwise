@@ -275,12 +275,59 @@ class ViewsTest {
             ".ww-row .tag must use var(--sub) for 4.5:1 contrast on --surface",
             tagRule.contains("var(--sub)")
         )
+        val statusDotRule = script.substringAfter(".status-dot").substringBefore("}")
+        assertTrue(
+            ".status-dot must use var(--sub) for 4.5:1 contrast on --surface",
+            statusDotRule.contains("var(--sub)")
+        )
+        val chevRule = script.substringAfter(".ww-chev").substringBefore("}")
+        assertTrue(
+            ".ww-chev must use var(--sub) for 4.5:1 contrast on --surface",
+            chevRule.contains("var(--sub)")
+        )
+        val checkRule = script.substringAfter(".ww-row .check").substringBefore("}")
+        assertTrue(
+            ".ww-row .check must use var(--sub) for 4.5:1 contrast on --surface",
+            checkRule.contains("var(--sub)")
+        )
         for (alias in listOf(
             "--lab", "--accent2", "--accsh", "--accsolid", "--field", "--soft",
             "--border", "--logo", "--popbg", "--popbd", "--popsh"
         )) {
             assertFalse("legacy alias $alias must not remain", script.contains(alias))
         }
+    }
+
+    // ---- 7g. Ink icon contract ----
+
+    @Test
+    fun `home screen pins the Ink icon contract`() {
+        val html = Views.homeScreen(true, ModelId.DEFAULT)
+        assertTrue(
+            "eye-open svg must be 18px with stroke-width 1.5 and currentColor",
+            html.contains("""<svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"""")
+        )
+        assertTrue(
+            "eye-off svg must be 18px with stroke-width 1.5 and currentColor",
+            html.contains("""<svg class="eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"""")
+        )
+        assertTrue(
+            "chevron-down svg must be 18px with stroke-width 1.5 and currentColor",
+            html.contains("""<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"""")
+        )
+        assertTrue(
+            "chevron-down path must be present",
+            html.contains("""<path d="m6 9 6 6 6-6"/>""")
+        )
+        val eyeButton = Regex("""<button type="button" class="key-eye"[^>]*>""").find(html)
+        if (eyeButton == null) {
+            fail("key-eye button missing")
+            return
+        }
+        assertTrue(
+            "eye button must start with aria-pressed false",
+            eyeButton.value.contains("""aria-pressed="false"""")
+        )
     }
 
     // ---- 8. the about screen ----
