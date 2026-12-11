@@ -132,9 +132,10 @@ input:focus-visible, button:focus-visible, a:focus-visible {
 .key-wrap.plain input { padding-right:14px; }
 .ww-search { width:100%; border:1px solid var(--hairline); background:var(--raised); color:var(--ink);
   font-family:inherit; font-size:15px; padding:12px 14px; border-radius:10px; margin:0 0 8px; }
+input::placeholder, textarea::placeholder { color:var(--sub); opacity:1; }
 .ww-note { padding:12px 14px; font-size:14px; font-weight:400; color:var(--sub); }
 .ww-row .tag { flex:none; font-family:ui-monospace,monospace; font-size:12px; font-weight:400;
-  color:var(--muted); }
+  color:var(--sub); }
 .ww-save-sm { padding:14px; font-size:15px; margin-top:16px; }
 
 /* dropdown selector */
@@ -166,7 +167,7 @@ input:focus-visible, button:focus-visible, a:focus-visible {
 .ww-row .name { display:flex; align-items:center; gap:12px; font-weight:500; font-size:14px; color:var(--ink); min-width:0; }
 .ww-row .check { color:var(--muted); flex:none; display:flex; align-items:center; }
 .ww-row .check svg { width:18px; height:18px; display:block; }
-.ww-row .sub { display:block; font-family:ui-monospace,monospace; font-weight:400; font-size:12px; color:var(--muted); margin-top:2px; }
+.ww-row .sub { display:block; font-family:ui-monospace,monospace; font-weight:400; font-size:12px; color:var(--sub); margin-top:2px; }
 #ww-backdrop { display:none; position:fixed; inset:0; z-index:40; background:rgba(0,0,0,.55); }
 #ww-backdrop.show { display:block; }
 

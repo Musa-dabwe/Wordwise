@@ -265,6 +265,16 @@ class ViewsTest {
         assertFalse(script.contains("animation:wwPulse"))
         assertFalse(script.contains("text-transform:uppercase"))
         assertFalse(script.contains("font-weight:800"))
+        val subRule = script.substringAfter(".ww-row .sub").substringBefore("}")
+        assertTrue(
+            ".ww-row .sub must use var(--sub) for 4.5:1 contrast on --surface",
+            subRule.contains("var(--sub)")
+        )
+        val tagRule = script.substringAfter(".ww-row .tag").substringBefore("}")
+        assertTrue(
+            ".ww-row .tag must use var(--sub) for 4.5:1 contrast on --surface",
+            tagRule.contains("var(--sub)")
+        )
         for (alias in listOf(
             "--lab", "--accent2", "--accsh", "--accsolid", "--field", "--soft",
             "--border", "--logo", "--popbg", "--popbd", "--popsh"
