@@ -46,7 +46,6 @@ class WwServerTest {
         assets: Map<String, ByteArray> = mapOf("htmx.min.js" to "// htmx".toByteArray())
     ) = ServerEnvironment(
         loadAsset = { name -> assets[name] },
-        theme = { "peach" },
         model = { "openrouter/free" },
         isServiceEnabled = { false },
         models = models
@@ -121,7 +120,7 @@ class WwServerTest {
     @Test
     fun `status route reflects the service flag`() = testApplication {
         val on = ServerEnvironment(
-            loadAsset = { null }, theme = { "peach" }, model = { "openrouter/free" },
+            loadAsset = { null }, model = { "openrouter/free" },
             isServiceEnabled = { true }, models = { emptyList() }
         )
         serve(on)

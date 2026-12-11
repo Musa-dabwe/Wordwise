@@ -81,36 +81,4 @@ class PrefsTest {
         Prefs.setModel(context, valid)
         assertEquals("openai/gpt-9000-turbo", Prefs.getModel(context))
     }
-
-    // --- Theme ---
-
-    @Test
-    fun unsetTheme_returnsDefault_andThemeRoundTrips() {
-        assertEquals(Prefs.DEFAULT_THEME, Prefs.getTheme(context))
-        Prefs.setTheme(context, "midnight")
-        assertEquals("midnight", Prefs.getTheme(context))
-    }
-
-    @Test
-    fun unknownThemeValue_isReturnedVerbatim() {
-        // Unlike getModel, getTheme performs no validation — document the
-        // asymmetry deliberately rather than discovering it in production.
-        context.getSharedPreferences("wordwise_prefs", Context.MODE_PRIVATE)
-            .edit().putString("selected_theme", "ultraviolet-dx").commit()
-        assertEquals("ultraviolet-dx", Prefs.getTheme(context))
-    }
-
-    @Test
-    fun modelAndTheme_areIndependent() {
-        // Regression guard: storing the model must not clobber the theme and
-        // vice versa — the two keys live in the same prefs file.
-        val valid = ModelId.validate("openai/gpt-4o") as ModelId.Result.Valid
-        Prefs.setModel(context, valid)
-        Prefs.setTheme(context, "midnight")
-        assertEquals("openai/gpt-4o", Prefs.getModel(context))
-        assertEquals("midnight", Prefs.getTheme(context))
-        Prefs.setTheme(context, "peach")
-        assertEquals("openai/gpt-4o", Prefs.getModel(context))
-        assertEquals("peach", Prefs.getTheme(context))
-    }
 }

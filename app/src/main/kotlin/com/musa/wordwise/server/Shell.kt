@@ -11,21 +11,33 @@ package com.musa.wordwise.server
 import com.musa.wordwise.network.ModelId
 
 /**
- * The single-page shell: pastel design-system CSS, the htmx runtime, the
+ * The single-page shell: design-system CSS, the htmx runtime, the
  * persistent header + Settings/About tabs, and the client-side glue JS
- * (status poller, full-theme switching, dropdowns, toasts, back handling).
+ * (status poller, dropdowns, toasts, back handling).
  */
 object Shell {
 
-    fun page(themeKey: String): String {
+    fun page(): String {
         return """<!DOCTYPE html>
-<html lang="en" style="${Themes.styleVars(themeKey)}">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>WordWise</title>
 <script src="/assets/htmx.min.js"></script>
 <style>
+:root{
+  --bg:#060606; --surface:#1c1c1c; --raised:#282828;
+  --hairline:rgba(237,237,237,.08);
+  --ink:#ededed; --sub:#a8a8a8; --muted:#7c7c7c;
+  --accent:#ffae61; --accent-ink:#060606;
+  --positive:#89d587; --link:#8687fe;
+  /* legacy aliases consumed until task 2 */
+  --lab:var(--muted); --accent2:var(--accent); --accsolid:var(--accent);
+  --accsh:transparent; --field:var(--raised); --soft:var(--surface);
+  --border:var(--hairline); --logo:var(--accent); --popbg:var(--surface);
+  --popbd:var(--hairline); --popsh:rgba(0,0,0,.5);
+}
 @font-face { font-family:'Outfit'; font-style:normal; font-weight:400 700; font-display:swap;
   src:url('/assets/outfit-latin.woff2') format('woff2');
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
@@ -212,9 +224,7 @@ a { color:var(--accsolid); text-decoration:none; }
 </div>
 
 <script>
-var WW_THEMES = ${Themes.toJs()};
 var WW_DEFAULT_MODEL = ${jsonStr(ModelId.DEFAULT)};
-window.WW = { theme: ${jsonStr(themeKey)} };
 
 var wwScreenUrl = '/screens/home';
 
@@ -537,26 +547,6 @@ function wwChooseModel(ev) {
   wwToast('Model selected — tap SAVE MODEL to apply');
 }
 
-/* ---- themes ---- */
-function wwSetTheme(key) {
-  var b = wwBridge();
-  if (!b || !b.setTheme) return;
-  var err = b.setTheme(key);
-  if (err) { wwToast(err); return; }
-  wwApplyTheme(key);
-  wwCloseDrops();
-  var t = WW_THEMES[key];
-  var name = document.getElementById('theme-name');
-  if (name) name.textContent = t.name;
-  var sw = document.getElementById('theme-swatch');
-  if (sw) sw.style.background = t.swatch;
-  document.querySelectorAll('#theme-drop .ww-row').forEach(function (row) {
-    var on = row.getAttribute('data-k') === key;
-    var c = row.querySelector('.check');
-    if (c) c.style.visibility = on ? 'visible' : 'hidden';
-  });
-}
-
 /* ---- dropdowns ---- */
 function wwToggleDrop(id) {
   var d = document.getElementById(id);
@@ -579,17 +569,7 @@ function wwCloseDrops() {
   document.getElementById('ww-backdrop').classList.remove('show');
 }
 
-/* ---- full-theme switching ---- */
-function wwApplyTheme(key) {
-  var t = WW_THEMES[key];
-  if (!t) return;
-  var r = document.documentElement.style;
-  for (var v in t.vars) r.setProperty(v, t.vars[v]);
-  window.WW.theme = key;
-  if (window.WwNative && WwNative.setStatusBarColor) WwNative.setStatusBarColor(t.statusBar);
-}
 document.addEventListener('DOMContentLoaded', function () {
-  wwApplyTheme(window.WW.theme);
   wwGo('/screens/home');
   wwPoll();
 });

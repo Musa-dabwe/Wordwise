@@ -21,24 +21,23 @@ import org.junit.Test
 class ViewsTest {
 
     /** The shipped client-side script, as the WebView actually receives it. */
-    private val script: String get() = Shell.page("peach")
+    private val script: String get() = Shell.page()
 
     // ---- 1. the key is not a parameter, and no key material is rendered ----
 
     /**
      * Vulnerability: the key used to be a `homeScreen` parameter rendered into
      * the HTML, readable by any app on the shared loopback namespace. The
-     * signature must stay (boolean, String, String) — no Context, no key.
+     * signature must stay (boolean, String) — no Context, no key.
      */
     @Test
     fun `homeScreen signature takes no key parameter`() {
         val methods = Views::class.java.methods.filter { it.name == "homeScreen" }
         assertEquals("homeScreen must be uniquely defined", 1, methods.size)
         val params = methods.single().parameters
-        assertEquals(3, params.size)
+        assertEquals(2, params.size)
         assertEquals(Boolean::class.javaPrimitiveType, params[0].type)
         assertEquals(String::class.java, params[1].type)
-        assertEquals(String::class.java, params[2].type)
     }
 
     /**
@@ -47,7 +46,7 @@ class ViewsTest {
      */
     @Test
     fun `home screen renders no api key material`() {
-        val html = Views.homeScreen(true, ModelId.DEFAULT, "peach")
+        val html = Views.homeScreen(true, ModelId.DEFAULT)
         assertFalse("key material must never reach the HTML", html.contains("sk-or-"))
         assertFalse("no value attribute may carry a key", html.contains("value=\"sk-"))
     }
@@ -60,7 +59,7 @@ class ViewsTest {
      */
     @Test
     fun `key input renders empty`() {
-        val html = Views.homeScreen(true, ModelId.DEFAULT, "peach")
+        val html = Views.homeScreen(true, ModelId.DEFAULT)
         val tag = Regex("""<input id="key-input"[^>]*>""").find(html)
             if (tag == null) {
                 fail("key-input element missing")
@@ -78,7 +77,7 @@ class ViewsTest {
      */
     @Test
     fun `key-state note renders empty and is filled client-side`() {
-        val html = Views.homeScreen(true, ModelId.DEFAULT, "peach")
+        val html = Views.homeScreen(true, ModelId.DEFAULT)
         assertTrue(
             "key-state must render as an empty element",
             Regex("""<div id="key-state"[^>]*></div>""").containsMatchIn(html)
@@ -102,7 +101,7 @@ class ViewsTest {
      */
     @Test
     fun `remove-key control exists and is hidden by default`() {
-        val html = Views.homeScreen(true, ModelId.DEFAULT, "peach")
+        val html = Views.homeScreen(true, ModelId.DEFAULT)
         val tag = Regex("""<button id="key-remove"[^>]*>""").find(html)
             if (tag == null) {
                 fail("key-remove control missing")
@@ -126,7 +125,7 @@ class ViewsTest {
     @Test
     fun `hostile model id is escaped not injected`() {
         val hostile = """"><script>alert(1)</script>"""
-        val html = Views.homeScreen(true, hostile, "peach")
+        val html = Views.homeScreen(true, hostile)
         assertFalse("no raw script tag may reach the page", html.contains("<script>"))
         assertFalse("the hostile prefix must not appear raw", html.contains(hostile))
         assertTrue(
@@ -134,20 +133,6 @@ class ViewsTest {
             html.contains("&lt;script&gt;alert(1)&lt;/script&gt;")
         )
         assertTrue("quotes must be escaped too", html.contains("&quot;"))
-    }
-
-    /**
-     * A theme key outside `Themes.KEYS` must fall back to a safe built-in
-     * theme rather than throwing or rendering the raw unknown key.
-     */
-    @Test
-    fun `unknown theme key falls back to a safe theme`() {
-        val unknown = "no-such-theme"
-        assertFalse("precondition: the key is really unknown", Themes.KEYS.contains(unknown))
-        val html = Views.homeScreen(true, ModelId.DEFAULT, unknown)
-        assertFalse("the unknown key must not be rendered", html.contains(unknown))
-        assertTrue("the fallback theme name must be shown", html.contains("Soft Peach"))
-        assertTrue("the fallback theme must be selectable", html.contains("data-k=\"peach\""))
     }
 
     // ---- 6. the model picker ----
@@ -160,14 +145,14 @@ class ViewsTest {
      */
     @Test
     fun `model picker renders the current model and spells out the free router`() {
-        val html = Views.homeScreen(true, ModelId.DEFAULT, "peach")
+        val html = Views.homeScreen(true, ModelId.DEFAULT)
         assertTrue("free router must be spelled out", html.contains("Free Models Router"))
         assertTrue(
             "the default model id must label the dropdown",
             html.contains("""id="model-label" class="val">openrouter/free""")
         )
 
-        val custom = Views.homeScreen(true, "anthropic/claude-3.5-sonnet", "peach")
+        val custom = Views.homeScreen(true, "anthropic/claude-3.5-sonnet")
         assertTrue(
             "a custom model id must label the dropdown",
             custom.contains("""id="model-label" class="val">anthropic/claude-3.5-sonnet""")
@@ -193,13 +178,13 @@ class ViewsTest {
      */
     @Test
     fun `service flag renders both states`() {
-        val on = Views.homeScreen(true, ModelId.DEFAULT, "peach")
+        val on = Views.homeScreen(true, ModelId.DEFAULT)
         assertTrue(on.contains("SERVICE ACTIVE"))
         assertTrue(on.contains("Enabled ✓"))
         assertTrue(on.contains("""class="status-dot on""""))
         assertFalse(on.contains("SERVICE PAUSED"))
 
-        val off = Views.homeScreen(false, ModelId.DEFAULT, "peach")
+        val off = Views.homeScreen(false, ModelId.DEFAULT)
         assertTrue(off.contains("SERVICE PAUSED"))
         assertTrue(off.contains(">Enable<"))
         assertTrue(off.contains("""class="status-dot""""))
@@ -231,7 +216,7 @@ class ViewsTest {
      */
     @Test
     fun `every inline handler in the home screen exists in the shell script`() {
-        val html = Views.homeScreen(true, ModelId.DEFAULT, "peach")
+        val html = Views.homeScreen(true, ModelId.DEFAULT)
         val handlers = Regex("""on(?:click|input)="(\w+)\(""")
             .findAll(html)
             .map { it.groupValues[1] }

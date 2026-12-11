@@ -23,7 +23,7 @@ object Views {
      * loopback socket. Account state reaches the page as booleans and non-secret
      * values only; the API key is write-only and lives behind the WebView bridge.
      */
-    fun homeScreen(serviceEnabled: Boolean, currentModel: String, currentTheme: String): String {
+    fun homeScreen(serviceEnabled: Boolean, currentModel: String): String {
         return """
         <div class="screen" data-screen="home" style="display:flex; flex-direction:column; gap:24px;">
 
@@ -53,11 +53,6 @@ object Views {
           </div>
 
           <div>
-            <div class="ww-lab" style="margin-bottom:10px;">THEME</div>
-            ${themePicker(currentTheme)}
-          </div>
-
-          <div>
             <div class="ww-lab" style="margin-bottom:14px;">HOW TO USE</div>
             <div style="display:flex; flex-direction:column; gap:14px;">
               <div class="step"><div class="step-num">1</div><div class="step-txt">Type your text in any app (WhatsApp, Gmail, etc.)</div></div>
@@ -65,30 +60,6 @@ object Views {
               <div class="step"><div class="step-num">3</div><div class="step-txt">WordWise replaces it with the result</div></div>
             </div>
           </div>
-        </div>"""
-    }
-
-    /**
-     * Theme dropdown. Selection is persisted through the WebView bridge by
-     * `wwSetTheme()`, never by POSTing to the local server.
- */
-    private fun themePicker(currentTheme: String): String {
-        val current = Themes.byKey(currentTheme)
-        val rows = Themes.ALL.mapIndexed { i, t ->
-            val on = t.key == current.key
-            """
-            <button type="button" class="ww-row" data-k="${t.key}" style="animation-delay:${i * 55}ms;" onclick="wwSetTheme('${t.key}')">
-              <span class="name"><span class="swatch" style="background:${t.swatch};"></span>${esc(t.name)}</span>
-              <span class="check" style="visibility:${if (on) "visible" else "hidden"};">✓</span>
-            </button>"""
-        }.joinToString("")
-        return """
-        <div id="theme-drop" class="ww-drop">
-          <button type="button" class="ww-sel" onclick="wwToggleDrop('theme-drop')">
-            <span class="ww-selv"><span id="theme-swatch" class="swatch" style="width:16px; height:16px; border-radius:5px; background:${current.swatch};"></span><span id="theme-name" class="val">${esc(current.name)}</span></span>
-            <span class="ww-chev">▾</span>
-          </button>
-          <div class="ww-pop">$rows</div>
         </div>"""
     }
 

@@ -49,7 +49,6 @@ private val SAFE_ASSET_NAME = Regex("[A-Za-z0-9._-]+")
 internal class ServerEnvironment(
     /** Returns the asset bytes for [name], or null when there is no such asset. */
     val loadAsset: (String) -> ByteArray?,
-    val theme: () -> String,
     val model: () -> String,
     val isServiceEnabled: () -> Boolean,
     val models: suspend () -> List<ModelInfo>
@@ -104,7 +103,7 @@ internal fun Application.installLocalGuard(expectedOrigin: String) {
  * Registers the guard and every route.
  *
  * There are deliberately **no mutating routes and no secrets** here. Reading the
- * API key and writing the key, model or theme all happen through
+ * API key and writing the key or model all happen through
  * `MainActivity.WwNativeBridge`, which only the app's own WebView can reach.
  *
  * Do not add a mutating route or render a secret into a response. Android's
@@ -117,7 +116,7 @@ internal fun Application.wordWiseModule(env: ServerEnvironment, expectedOrigin: 
 
     routing {
         get("/") {
-            call.respondText(Shell.page(env.theme()), ContentType.Text.Html)
+            call.respondText(Shell.page(), ContentType.Text.Html)
         }
 
         get("/assets/{name}") {
@@ -140,7 +139,7 @@ internal fun Application.wordWiseModule(env: ServerEnvironment, expectedOrigin: 
 
         get("/screens/home") {
             call.respondText(
-                Views.homeScreen(env.isServiceEnabled(), env.model(), env.theme()),
+                Views.homeScreen(env.isServiceEnabled(), env.model()),
                 ContentType.Text.Html
             )
         }
@@ -252,7 +251,6 @@ object WwServer {
 
         val env = ServerEnvironment(
             loadAsset = { name -> app.assets.open("web/$name").use { it.readBytes() } },
-            theme = { Prefs.getTheme(app) },
             model = { Prefs.getModel(app) },
             isServiceEnabled = { isServiceEnabled(app) },
             models = { modelsOrFetch() }

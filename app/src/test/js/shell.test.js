@@ -27,9 +27,6 @@ function extractShellJs() {
   const m = src.match(/return """([\s\S]*?)"""/);
   assert.ok(m, 'raw string body not found in Shell.kt');
   const raw = m[1]
-    .split('${Themes.styleVars(themeKey)}').join('')
-    .split('${Themes.toJs()}').join('{}')
-    .split('${jsonStr(themeKey)}').join('"peach"')
     .split('${jsonStr(ModelId.DEFAULT)}').join('"openrouter/free"');
   const sm = raw.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(sm, 'inline <script> block not found');
@@ -55,13 +52,7 @@ let ctx;
 function loadScript(bridge) {
   ctx = install();
   globalThis.WwNative = bridge; // harness aliases window === globalThis
-  // Seeded AFTER eval: the extracted script runs `var WW_THEMES = {}` (the
-  // extraction stub), so seeding first would be clobbered.
   (0, eval)(JS); // indirect eval: vars/functions land on globalThis, like a <script>
-  globalThis.WW_THEMES = {
-    peach: { name: 'Peach', swatch: '#ffc9b3', statusBar: '#ffc9b3', vars: { '--bg': '#fff5f0' } },
-    slate: { name: 'Slate', swatch: '#4a5568', statusBar: '#4a5568', vars: { '--bg': '#1a202c' } },
-  };
   return ctx;
 }
 
@@ -161,7 +152,7 @@ test('8 missing bridge: every function degrades without throwing', () => {
   delete globalThis.WwNative;
   const fns = [
     () => wwRefreshKeyState(), () => wwSaveKey(), () => wwRemoveKey(),
-    () => wwKeyButtonLabel(), () => wwSetTheme('peach'), () => wwPoll(),
+    () => wwKeyButtonLabel(), () => wwPoll(),
     () => wwOpenAccessibility(), () => wwBack(), () => wwCloseDrops(),
     () => wwGo('/screens/home'),
   ];
@@ -244,24 +235,7 @@ test('12 wwSetModelField syncs label field and checkmarks', () => {
   assert.strictEqual($('model-label').textContent, 'a/b');
 });
 
-// ---------- theme / status ----------
-
-test('13 wwSetTheme updates bridge, swatch, name, checkmark; unknown key errors', () => {
-  const bridge = makeBridge({ knownThemes: ['peach', 'slate'] });
-  loadScript(bridge);
-  wwSetTheme('slate');
-  assert.deepStrictEqual(bridge.setThemeCalls, ['slate']);
-  assert.strictEqual($('theme-name').textContent, 'Slate');
-  assert.strictEqual($('theme-swatch').style.background, '#4a5568');
-  const rows = ctx.document.querySelectorAll('#theme-drop .ww-row');
-  assert.strictEqual(rows[0].querySelector('.check').style.visibility, 'hidden');
-  assert.strictEqual(rows[1].querySelector('.check').style.visibility, 'visible');
-  // unknown key: bridge returns error, nothing is applied
-  wwSetTheme('nope');
-  assert.strictEqual($('toast').textContent, 'Unknown theme');
-  assert.strictEqual(window.WW.theme, 'slate');
-  assert.strictEqual($('theme-name').textContent, 'Slate');
-});
+// ---------- status ----------
 
 test('14 wwApplyStatus handles {enabled} shape (no hasKey anymore)', () => {
   loadScript(makeBridge());
