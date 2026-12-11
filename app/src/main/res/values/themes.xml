@@ -1,11 +1,13 @@
 <resources>
-    <!-- Minimal native theme: the real UI is the pastel htmx frontend in the
-         WebView. The window background matches the default Lavender canvas
-         tint so launch doesn't flash white. -->
-    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+    <!-- Minimal native theme: the real UI is the dark Ink htmx frontend in
+         the WebView. The window background and bars match the Ink canvas
+         (#060606) so launch doesn't flash white or light. -->
+    <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@color/ww_canvas</item>
-        <item name="android:statusBarColor">@color/ww_accent</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@color/ww_canvas</item>
+        <item name="android:navigationBarColor">@color/ww_canvas</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
         <item name="android:forceDarkAllowed">false</item>
     </style>
 </resources>

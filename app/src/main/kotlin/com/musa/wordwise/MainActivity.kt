@@ -192,7 +192,6 @@ class MainActivity : AppCompatActivity() {
     private fun applyStatusBarColor(hex: String) {
         val color = runCatching { Color.parseColor(hex) }.getOrNull() ?: return
         window.statusBarColor = color
-        // Pastel accents are light, so keep the status bar icons dark.
         val luminance = (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255.0
         WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = luminance > 0.5
     }
@@ -261,11 +260,6 @@ class MainActivity : AppCompatActivity() {
             }
 
         // ---------- native chrome ----------
-
-        @JavascriptInterface
-        fun setStatusBarColor(hex: String) {
-            runOnUiThread { if (!isDestroyed) applyStatusBarColor(hex) }
-        }
 
         @JavascriptInterface
         fun openAccessibilitySettings() {

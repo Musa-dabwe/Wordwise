@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Poet design system defaults (Lavender canvas, lavender accent);
-         the live values are CSS variables inside the WebView. -->
-    <color name="ww_canvas">#F2EFFA</color>
-    <color name="ww_accent">#B9A5EC</color>
+    <!-- Ink palette mirroring the single dark WebView theme (near-black
+         canvas, dark surface, amber accent); the live UI values are CSS
+         variables inside the WebView. -->
+    <color name="ww_canvas">#060606</color>
+    <color name="ww_surface">#1C1C1C</color>
+    <color name="ww_accent">#FFAE61</color>
+    <color name="ww_positive">#89D587</color>
+    <color name="ww_link">#8687FE</color>
+    <color name="ic_launcher_background">#1C1C1C</color>
 </resources>

@@ -66,6 +66,7 @@ android {
     }
 
     testOptions {
+        unitTests.isIncludeAndroidResources = true
         unitTests.all {
             // Robolectric fetches its android-all jar from Maven Central on first
             // use. That fetch hangs or fails with UnknownHostException on this
