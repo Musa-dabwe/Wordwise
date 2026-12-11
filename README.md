@@ -149,7 +149,7 @@ The configuration UI is an **htmx web frontend** served by an **embedded Ktor se
 | `ModelId` | `network/ModelId.kt` | Pure-Kotlin validation for `vendor/model[:variant]` paths. A blank entry is valid and resolves to `openrouter/free` -- that is how a cleared field returns to the free router. Android-free so it is unit-testable on the JVM. |
 | `ModelCatalog` | `network/ModelCatalog.kt` | Fetches the public `GET /api/v1/models` (unauthenticated) and keeps only text-output models, trimming the catalog from ~464 entries to ~156. Results are cached for an hour behind a single-flight lock. Used by the model picker. |
 | `ApiKeyRepository` | `ApiKeyRepository.kt` | Reads and writes the OpenRouter API key via `EncryptedSharedPreferences`. Single key (`api_key_openrouter`) stored in a preferences file named `secret_keys`. |
-| `MainActivity` | `MainActivity.kt` | Launcher activity. Fullscreen WebView hosting the htmx frontend; opens external links in the browser, sets the status bar to the Ink canvas color, and forwards the hardware back button to `wwBack()` in JS. Also hosts `WwNativeBridge`, the one JS-to-native trust boundary (`hasApiKey`, `saveApiKey`, `getModel`, `setModel`). |
+| `MainActivity` | `MainActivity.kt` | Launcher activity. Fullscreen WebView hosting the htmx frontend; opens external links in the browser, sets the status bar to the Ink canvas color, and forwards the hardware back button to `wwBack()` in JS. Also hosts `WwNativeBridge`, the one JS-to-native trust boundary (`hasApiKey`, `saveApiKey`, `clearApiKey`, `getModel`, `setModel`, `openAccessibilitySettings`). |
 | `WordWiseApp` | `WordWiseApp.kt` | `Application` subclass; starts the embedded Ktor server before the WebView exists. |
 | `WwServer` | `server/WwServer.kt` | Embedded Ktor (CIO) server on `127.0.0.1:8977`. Read-only: serves the shell, screens, assets, status JSON, and the cached public `/api/models` catalog. It exposes no mutating routes and no secrets. |
 | `Shell` / `Views` | `server/Shell.kt`, `server/Views.kt` | Ink design-system CSS/JS shell (Outfit font, dark Ink canvas, toasts, model search) and the server-rendered Home/Settings screens. |
@@ -214,7 +214,7 @@ Bundled web assets: `htmx.min.js`, `outfit-latin.woff2`, `outfit-latin-ext.woff2
 
 ## Tests
 
-139 JVM unit tests plus 15 instrumented tests.
+156 JVM unit tests plus 15 instrumented tests.
 
 ```bash
 ./gradlew testDebugUnitTest          # JVM (no device needed)

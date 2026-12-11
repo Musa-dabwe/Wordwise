@@ -88,7 +88,7 @@ class MainActivity : AppCompatActivity() {
         with(web.settings) {
             javaScriptEnabled = true
             domStorageEnabled = true
-            // Pinch and double-tap zoom would stretch the fixed pastel layout;
+            // Pinch and double-tap zoom would stretch the fixed Ink layout;
             // the viewport meta and touch-action CSS in Shell.kt back this up.
             setSupportZoom(false)
             builtInZoomControls = false
