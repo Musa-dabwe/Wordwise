@@ -12,6 +12,12 @@ val keystoreProps = Properties().apply {
     if (file.exists()) load(file.inputStream())
 }
 
+// The keystore lives outside the repo, so a fresh checkout has no release
+// signing config. Skip it instead of failing configuration with an empty path.
+val releaseKeystore = keystoreProps.getProperty("storeFile")
+    ?.takeIf { it.isNotBlank() }
+    ?.let { file(it) }
+
 android {
     namespace = "com.musa.wordwise"
     compileSdk = 35
@@ -41,11 +47,13 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            storeFile = file(keystoreProps.getProperty("storeFile", ""))
-            storePassword = keystoreProps.getProperty("storePassword", "")
-            keyAlias = keystoreProps.getProperty("keyAlias", "")
-            keyPassword = keystoreProps.getProperty("keyPassword", "")
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = releaseKeystore
+                storePassword = keystoreProps.getProperty("storePassword", "")
+                keyAlias = keystoreProps.getProperty("keyAlias", "")
+                keyPassword = keystoreProps.getProperty("keyPassword", "")
+            }
         }
     }
 
@@ -53,7 +61,7 @@ android {
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
