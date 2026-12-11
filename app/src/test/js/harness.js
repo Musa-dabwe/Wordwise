@@ -228,24 +228,14 @@ function makeBridge(over = {}) {
   const state = {
     hasKey: false,
     model: 'openrouter/free',
-    theme: 'peach',
     saveApiKeyCalls: [],
     clearApiKeyCalls: 0,
-    setThemeCalls: [],
     setModelCalls: [],
     hasApiKey() { return this.hasKey; },
     saveApiKey(key) { this.saveApiKeyCalls.push(key); if (over.saveErr) return over.saveErr; this.hasKey = true; return ''; },
     clearApiKey() { this.clearApiKeyCalls++; if (over.clearErr) return over.clearErr; this.hasKey = false; return ''; },
     getModel() { return this.model; },
     setModel(id) { this.setModelCalls.push(id); this.model = id; return ''; },
-    getTheme() { return this.theme; },
-    setTheme(key) {
-      this.setThemeCalls.push(key);
-      if (over.themeErr) return over.themeErr;
-      if (over.knownThemes && !over.knownThemes.includes(key)) return 'Unknown theme';
-      this.theme = key;
-      return '';
-    },
     openAccessibilitySettings() {},
     setStatusBarColor(hex) { this.statusBarCalls = (this.statusBarCalls || []).concat(hex); },
   };

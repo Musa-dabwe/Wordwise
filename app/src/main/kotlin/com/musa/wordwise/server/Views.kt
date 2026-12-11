@@ -10,7 +10,7 @@ package com.musa.wordwise.server
 
 import com.musa.wordwise.network.ModelId
 
-/** Server-rendered htmx screens in the WordWise pastel design system. */
+/** Server-rendered htmx screens in the WordWise Ink design system. */
 object Views {
 
     // ---------------- settings (home) ----------------
@@ -25,39 +25,43 @@ object Views {
      */
     fun homeScreen(serviceEnabled: Boolean, currentModel: String): String {
         return """
-        <div class="screen" data-screen="home" style="display:flex; flex-direction:column; gap:24px;">
+        <div class="screen" data-screen="home" style="display:flex; flex-direction:column; gap:32px;">
 
-          <div class="status-pill">
+          <div class="status">
             <div class="status-left">
               <div id="status-dot" class="status-dot${if (serviceEnabled) " on" else ""}"></div>
-              <div id="status-label" class="status-label">${if (serviceEnabled) "SERVICE ACTIVE" else "SERVICE PAUSED"}</div>
+              <div id="status-label" class="status-label">${if (serviceEnabled) "Service active" else "Service paused"}</div>
             </div>
-            <button id="status-btn" class="status-btn" onclick="wwOpenAccessibility()">${if (serviceEnabled) "Enabled ✓" else "Enable"}</button>
+            <button id="status-btn" class="status-btn" onclick="wwOpenAccessibility()">${if (serviceEnabled) "Manage" else "Enable"}</button>
           </div>
 
           <div>
-            <div class="ww-lab" style="margin-bottom:10px;">API KEY</div>
+            <div class="ww-lab" style="margin-bottom:12px;">API key</div>
             <div class="key-wrap">
-              <input id="key-input" type="password" placeholder="Paste your OpenRouter API key here" autocomplete="off" autocapitalize="off" spellcheck="false">
-              <button type="button" class="key-eye" onclick="wwToggleKey(this)">SHOW</button>
+              <input id="key-input" type="password" placeholder="OpenRouter API key" autocomplete="off" autocapitalize="off" spellcheck="false">
+              <button type="button" class="key-eye" onclick="wwToggleKey(this)" aria-label="Show API key" aria-pressed="false"><svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg></button>
             </div>
             <div id="key-state" class="key-state"></div>
-            <a class="key-link" href="https://openrouter.ai/keys" target="_blank">Get a free key at OpenRouter</a>
-            <button id="save-btn" type="button" class="ww-save" style="margin-top:18px;" onclick="wwSaveKey()">SAVE API KEY</button>
+            <a class="key-link" href="https://openrouter.ai/keys" target="_blank">Get a free key</a>
+            <button id="save-btn" type="button" class="ww-save" style="margin-top:16px;" onclick="wwSaveKey()">Save key</button>
             <button id="key-remove" type="button" class="key-remove" style="display:none;" onclick="wwRemoveKey()">Remove saved key</button>
           </div>
 
           <div>
-            <div class="ww-lab" style="margin-bottom:10px;">AI MODEL</div>
+            <div class="ww-lab" style="margin-bottom:12px;">Model</div>
             ${modelPicker(currentModel)}
           </div>
 
           <div>
-            <div class="ww-lab" style="margin-bottom:14px;">HOW TO USE</div>
-            <div style="display:flex; flex-direction:column; gap:14px;">
-              <div class="step"><div class="step-num">1</div><div class="step-txt">Type your text in any app (WhatsApp, Gmail, etc.)</div></div>
-              <div class="step"><div class="step-num">2</div><div class="step-txt">Add <code>?fix</code> to correct grammar, or <code>?ask</code> to ask AI anything</div></div>
-              <div class="step"><div class="step-num">3</div><div class="step-txt">WordWise replaces it with the result</div></div>
+            <div class="ww-lab" style="margin-bottom:12px;">How it works</div>
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <div class="specimen" aria-label="Example correction">
+                <div><span class="wrong">Their going too the store</span> <span class="cmd">?fix</span></div>
+                <div><span class="fixed">They're</span> going <span class="fixed">to</span> the store.</div>
+              </div>
+              <div class="step"><div class="step-num">1</div><div class="step-txt">Type in any app.</div></div>
+              <div class="step"><div class="step-num">2</div><div class="step-txt">Add <code>?fix</code> to correct, <code>?ask</code> to ask.</div></div>
+              <div class="step"><div class="step-num">3</div><div class="step-txt">WordWise replaces the text in place.</div></div>
             </div>
           </div>
         </div>"""
@@ -67,7 +71,7 @@ object Views {
      * Model dropdown + paste field.
      *
      * Neither control writes anything by itself: picking a row or typing a path
-     * only fills the field, and the single SAVE MODEL submit persists it. That
+     * only fills the field, and the single Save model submit persists it. That
      * keeps one code path for the user's intent, so a half-finished edit is
      * never silently applied, and makes the paste field the authoritative value.
      */
@@ -77,10 +81,10 @@ object Views {
           <div id="model-drop" class="ww-drop">
             <button type="button" class="ww-sel" onclick="wwToggleDrop('model-drop')">
               <span class="ww-selv"><span id="model-label" class="val">${esc(labelFor(currentModel))}</span></span>
-              <span class="ww-chev">▾</span>
+              <span class="ww-chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
             </button>
             <div class="ww-pop">
-              <input id="model-search" class="ww-search" type="text" placeholder="Search models…" autocomplete="off"
+              <input id="model-search" class="ww-search" type="text" placeholder="Search models" autocomplete="off"
                      autocapitalize="off" spellcheck="false" oninput="wwFilterModels()">
               <div id="model-rows">
                 <div class="ww-note">Loading models…</div>
@@ -91,11 +95,11 @@ object Views {
 
           <div style="margin-top:12px;">
             <div class="key-wrap plain">
-              <input id="model-input" type="text" placeholder="vendor/model — e.g. anthropic/claude-3.5-sonnet"
+              <input id="model-input" type="text" placeholder="vendor/model"
                      autocomplete="off" autocapitalize="off" spellcheck="false" oninput="wwSetModelField(this.value)">
             </div>
-            <a class="key-link" href="https://openrouter.ai/models" target="_blank">Browse all models at OpenRouter</a>
-            <button id="model-save" type="button" class="ww-save ww-save-sm" onclick="wwSaveModel()">SAVE MODEL</button>
+            <a class="key-link" href="https://openrouter.ai/models" target="_blank">Browse models</a>
+            <button id="model-save" type="button" class="ww-secondary ww-save-sm" onclick="wwSaveModel()">Save model</button>
           </div>
         </div>"""
     }

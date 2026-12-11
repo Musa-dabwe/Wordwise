@@ -179,17 +179,98 @@ class ViewsTest {
     @Test
     fun `service flag renders both states`() {
         val on = Views.homeScreen(true, ModelId.DEFAULT)
-        assertTrue(on.contains("SERVICE ACTIVE"))
-        assertTrue(on.contains("Enabled ✓"))
+        assertTrue(on.contains("Service active"))
+        assertTrue(on.contains("Manage"))
         assertTrue(on.contains("""class="status-dot on""""))
+        assertFalse(on.contains("SERVICE ACTIVE"))
         assertFalse(on.contains("SERVICE PAUSED"))
+        assertFalse(on.contains("Enabled ✓"))
 
         val off = Views.homeScreen(false, ModelId.DEFAULT)
-        assertTrue(off.contains("SERVICE PAUSED"))
+        assertTrue(off.contains("Service paused"))
         assertTrue(off.contains(">Enable<"))
         assertTrue(off.contains("""class="status-dot""""))
         assertFalse(off.contains("status-dot on"))
         assertFalse(off.contains("SERVICE ACTIVE"))
+        assertFalse(off.contains("SERVICE PAUSED"))
+        assertFalse(off.contains("Enabled ✓"))
+    }
+
+    // ---- 7b. Ink copy: key and model sections ----
+
+    @Test
+    fun `key section uses sentence case copy`() {
+        val html = Views.homeScreen(true, ModelId.DEFAULT)
+        assertTrue(html.contains("API key"))
+        assertTrue(html.contains("OpenRouter API key"))
+        assertTrue(html.contains("Save key"))
+        assertTrue(html.contains("Get a free key"))
+        assertFalse(html.contains("SAVE API KEY"))
+    }
+
+    @Test
+    fun `model section uses sentence case copy`() {
+        val html = Views.homeScreen(true, ModelId.DEFAULT)
+        assertTrue(html.contains("Save model"))
+        assertTrue(html.contains("Browse models"))
+        assertTrue(html.contains("Search models"))
+        assertFalse(html.contains("SAVE MODEL"))
+    }
+
+    // ---- 7c. removed theme picker ----
+
+    @Test
+    fun `removed theme picker is absent`() {
+        val html = Views.homeScreen(true, ModelId.DEFAULT)
+        assertFalse(html.contains("id=\"theme-drop\""))
+        assertFalse(html.contains("Soft Peach"))
+        assertFalse(html.contains("Lavender Mist"))
+        assertFalse(script.contains("id=\"theme-drop\""))
+        assertFalse(script.contains("Soft Peach"))
+        assertFalse(script.contains("Lavender Mist"))
+    }
+
+    // ---- 7d. how-it-works specimen ----
+
+    @Test
+    fun `how it works shows the fix specimen`() {
+        val html = Views.homeScreen(true, ModelId.DEFAULT)
+        assertTrue(html.contains("class=\"specimen\""))
+        assertTrue(html.contains("Their going too the store"))
+        assertTrue(html.contains("?fix"))
+        // The corrected words are wrapped in spans, so the sentence only
+        // exists as rendered text once tags are stripped.
+        val text = html.replace(Regex("<[^>]+>"), "")
+        assertTrue(text.contains("They're going to the store."))
+    }
+
+    // ---- 7e. header caret mark ----
+
+    @Test
+    fun `header uses a caret mark and no sparkle glyph`() {
+        assertTrue(script.contains("class=\"caret\""))
+        assertFalse(script.contains("✦"))
+    }
+
+    // ---- 7f. Ink tokens and motion ----
+
+    @Test
+    fun `shell carries the Ink tokens without pulse or gradient slop`() {
+        assertTrue(script.contains("--accent:#ffae61"))
+        assertTrue(script.contains("--bg:#060606"))
+        assertTrue(script.contains("--positive:#89d587"))
+        assertFalse(script.contains("wwPulse"))
+        assertFalse(script.contains("linear-gradient(135deg"))
+        assertFalse(script.contains("letter-spacing:.14em"))
+        assertFalse(script.contains("animation:wwPulse"))
+        assertFalse(script.contains("text-transform:uppercase"))
+        assertFalse(script.contains("font-weight:800"))
+        for (alias in listOf(
+            "--lab", "--accent2", "--accsh", "--accsolid", "--field", "--soft",
+            "--border", "--logo", "--popbg", "--popbd", "--popsh"
+        )) {
+            assertFalse("legacy alias $alias must not remain", script.contains(alias))
+        }
     }
 
     // ---- 8. the about screen ----

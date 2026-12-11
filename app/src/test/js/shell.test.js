@@ -56,18 +56,18 @@ function loadScript(bridge) {
   return ctx;
 }
 
-const SAVED = '✓ Key saved securely.';
-const REPLACE_HINT = 'A key is saved on this device. Paste a new one to replace it.';
+const SAVED = 'Key saved';
+const REPLACE_HINT = 'A key is saved. Paste a new one to replace it.';
 const $ = id => ctx.document.getElementById(id);
 
 // ---------- key state machine ----------
 
-test('1 fresh screen with no key: empty note, SAVE button, remove hidden', () => {
+test('1 fresh screen with no key: empty note, Save key button, remove hidden', () => {
   const bridge = makeBridge();
   loadScript(bridge);
   wwRefreshKeyState();
   assert.strictEqual($('key-state').textContent, '');
-  assert.strictEqual($('save-btn').textContent, 'SAVE API KEY');
+  assert.strictEqual($('save-btn').textContent, 'Save key');
   assert.strictEqual($('key-remove').style.display, 'none');
 });
 
@@ -80,10 +80,11 @@ test('2 BUG: save with no prior key shows SAVED note, not the replace hint', () 
   // KEY_REPLACE_HINT, reading as "your old key is still here".
   assert.strictEqual($('key-state').textContent, SAVED);
   assert.notStrictEqual($('key-state').textContent, REPLACE_HINT);
-  assert.strictEqual($('save-btn').textContent, 'Saved ✓');
+  assert.strictEqual($('save-btn').textContent, 'Saved');
+  assert.strictEqual($('toast').textContent, 'Key saved');
 });
 
-test('3 save with existing key: SAVED note, button becomes REPLACE after 1700ms', () => {
+test('3 save with existing key: SAVED note, button becomes Replace key after 1700ms', () => {
   const bridge = makeBridge();
   bridge.hasKey = true;
   loadScript(bridge);
@@ -91,7 +92,7 @@ test('3 save with existing key: SAVED note, button becomes REPLACE after 1700ms'
   wwSaveKey();
   assert.strictEqual($('key-state').textContent, SAVED);
   mock.timers.tick(1700);
-  assert.strictEqual($('save-btn').textContent, 'REPLACE API KEY');
+  assert.strictEqual($('save-btn').textContent, 'Replace key');
   assert.strictEqual($('key-remove').style.display, 'inline-block');
 });
 
@@ -104,7 +105,7 @@ test('4 remove confirmed: clearApiKey called, state reset', () => {
   wwRemoveKey();
   assert.strictEqual(bridge.clearApiKeyCalls, 1);
   assert.strictEqual($('key-state').textContent, '');
-  assert.strictEqual($('save-btn').textContent, 'SAVE API KEY');
+  assert.strictEqual($('save-btn').textContent, 'Save key');
   assert.strictEqual($('key-remove').style.display, 'none');
 });
 
@@ -117,7 +118,7 @@ test('5 remove declined: clearApiKey NOT called, state unchanged', () => {
   wwRemoveKey();
   assert.strictEqual(bridge.clearApiKeyCalls, 0);
   assert.strictEqual($('key-state').textContent, REPLACE_HINT);
-  assert.strictEqual($('save-btn').textContent, 'REPLACE API KEY');
+  assert.strictEqual($('save-btn').textContent, 'Replace key');
   assert.strictEqual($('key-remove').style.display, 'inline-block');
   globalThis.__confirmAnswer = true;
 });
@@ -126,12 +127,12 @@ test('6 BUG: save then remove inside 1700ms window leaves correct final label', 
   const bridge = makeBridge();
   loadScript(bridge);
   $('key-input').value = 'sk-x';
-  wwSaveKey();            // arms the 1700ms "Saved ✓" reset timer
+  wwSaveKey();            // arms the 1700ms "Saved" reset timer
   globalThis.__confirmAnswer = true;
   wwRemoveKey();          // must clear that timer / re-render
   mock.timers.tick(1700); // any stale timer would now clobber the label
   assert.strictEqual(bridge.clearApiKeyCalls, 1);
-  assert.strictEqual($('save-btn').textContent, 'SAVE API KEY'); // not stale REPLACE
+  assert.strictEqual($('save-btn').textContent, 'Save key'); // not stale Replace key
   assert.strictEqual($('key-state').textContent, '');
 });
 
@@ -143,7 +144,7 @@ test('7 failed save shows error toast, note and button unchanged', () => {
   wwSaveKey();
   assert.strictEqual($('toast').textContent, 'invalid key');
   assert.strictEqual($('key-state').textContent, '');
-  assert.strictEqual($('save-btn').textContent, 'SAVE API KEY');
+  assert.strictEqual($('save-btn').textContent, 'Save key');
   assert.strictEqual(bridge.hasKey, false);
 });
 
@@ -157,7 +158,7 @@ test('8 missing bridge: every function degrades without throwing', () => {
     () => wwGo('/screens/home'),
   ];
   for (const fn of fns) assert.doesNotThrow(fn);
-  assert.strictEqual(wwKeyButtonLabel(), 'SAVE API KEY');
+  assert.strictEqual(wwKeyButtonLabel(), 'Save key');
 });
 
 // ---------- model picker ----------
@@ -241,10 +242,48 @@ test('14 wwApplyStatus handles {enabled} shape (no hasKey anymore)', () => {
   loadScript(makeBridge());
   wwApplyStatus({ enabled: true });
   assert.ok($('status-dot').classList.contains('on'));
-  assert.strictEqual($('status-label').textContent, 'SERVICE ACTIVE');
-  assert.strictEqual($('status-btn').textContent, 'Enabled ✓');
+  assert.strictEqual($('status-label').textContent, 'Service active');
+  assert.strictEqual($('status-btn').textContent, 'Manage');
   wwApplyStatus({ enabled: false });
   assert.ok(!$('status-dot').classList.contains('on'));
-  assert.strictEqual($('status-label').textContent, 'SERVICE PAUSED');
+  assert.strictEqual($('status-label').textContent, 'Service paused');
   assert.strictEqual($('status-btn').textContent, 'Enable');
+});
+
+// ---------- API key eye toggle ----------
+
+test('15 wwToggleKey toggles the revealed class and aria, never button text', () => {
+  loadScript(makeBridge());
+  const eye = ctx.document.querySelector('.key-eye');
+  const input = $('key-input');
+  input.type = 'password';
+  wwToggleKey(eye);
+  assert.strictEqual(input.type, 'text');
+  assert.ok(eye.classList.contains('revealed'));
+  assert.strictEqual(eye.getAttribute('aria-pressed'), 'true');
+  assert.strictEqual(eye.getAttribute('aria-label'), 'Hide API key');
+  assert.strictEqual(eye.textContent, '');
+  wwToggleKey(eye);
+  assert.strictEqual(input.type, 'password');
+  assert.ok(!eye.classList.contains('revealed'));
+  assert.strictEqual(eye.getAttribute('aria-pressed'), 'false');
+  assert.strictEqual(eye.getAttribute('aria-label'), 'Show API key');
+  assert.strictEqual(eye.textContent, '');
+  // Saving resets the reveal through the class, not textContent.
+  wwToggleKey(eye);
+  $('key-input').value = 'sk-test';
+  wwSaveKey();
+  assert.strictEqual($('key-input').type, 'password');
+  assert.ok(!eye.classList.contains('revealed'));
+  assert.strictEqual(eye.getAttribute('aria-pressed'), 'false');
+  assert.strictEqual(eye.getAttribute('aria-label'), 'Show API key');
+});
+
+test('16 wwChooseModel toast uses sentence-case Save model copy', () => {
+  loadScript(makeBridge());
+  const b = ctx.document.createElement('button');
+  b.setAttribute('data-id', 'a/b');
+  wwChooseModel({ currentTarget: b });
+  assert.strictEqual($('model-input').value, 'a/b');
+  assert.strictEqual($('toast').textContent, 'Model selected — tap Save model to apply');
 });
