@@ -55,7 +55,7 @@ input:focus-visible, button:focus-visible, a:focus-visible {
 @keyframes wwIn { from { opacity:0; transform:translateY(6px); } }
 
 #app { width:100%; max-width:480px; min-height:100vh; margin:0 auto; position:relative;
-  display:flex; flex-direction:column; padding:0 24px calc(30px + env(safe-area-inset-bottom)); }
+  display:flex; flex-direction:column; padding:0 24px calc(32px + env(safe-area-inset-bottom)); }
 #main-container { flex:1; }
 /* fill-mode must stay "backwards": a filled transform keyframe would make .screen a
    permanent stacking context, trapping the dropdown popups (z-index 50/51) below the
@@ -63,7 +63,7 @@ input:focus-visible, button:focus-visible, a:focus-visible {
 .screen { animation:wwIn 300ms cubic-bezier(.22,1,.36,1) backwards; }
 
 /* header */
-.hdr { display:flex; align-items:center; gap:12px; padding-top:20px; margin:0 0 22px; }
+.hdr { display:flex; align-items:center; gap:12px; padding-top:20px; margin:0 0 24px; }
 .caret { width:4px; height:22px; border-radius:1px; background:var(--accent); flex:none; }
 .hdr-name { font-weight:500; font-size:18px; color:var(--ink); line-height:1; }
 .hdr-sub { color:var(--sub); font-size:13px; margin-top:4px; line-height:20px; }
@@ -88,7 +88,7 @@ input:focus-visible, button:focus-visible, a:focus-visible {
 .status-label { font-weight:500; font-size:15px; color:var(--ink);
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .status-btn { border:1px solid var(--hairline); cursor:pointer; background:var(--raised); border-radius:10px;
-  padding:10px 14px; font-weight:500; color:var(--ink); font-size:14px; flex:none;
+  padding:12px 14px; font-weight:500; color:var(--ink); font-size:14px; flex:none;
   transition:color 150ms, background-color 150ms, border-color 150ms, transform 150ms; }
 .status-btn:active { transform:scale(.98); }
 
@@ -189,10 +189,10 @@ input::placeholder, textarea::placeholder { color:var(--sub); opacity:1; }
 
 /* about page (rendered markdown) */
 .md-body { color:var(--ink); font-size:15px; line-height:22px; }
-.md-body h1 { font-size:28px; font-weight:600; line-height:1.15; margin:2px 0 6px; color:var(--ink); }
-.md-body h2 { font-size:18px; font-weight:500; margin:26px 0 8px; padding-bottom:7px;
+.md-body h1 { font-size:28px; font-weight:600; line-height:1.15; margin:4px 0 8px; color:var(--ink); }
+.md-body h2 { font-size:18px; font-weight:500; margin:24px 0 8px; padding-bottom:8px;
   border-bottom:1px solid var(--hairline); color:var(--ink); }
-.md-body p { margin:10px 0; }
+.md-body p { margin:12px 0; }
 .md-body strong { color:var(--ink); font-weight:500; }
 .md-body a { color:var(--link); font-weight:500; }
 .md-body ul, .md-body ol { margin:10px 0; padding-left:20px; }
