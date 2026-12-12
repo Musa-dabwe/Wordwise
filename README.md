@@ -2,6 +2,14 @@
 
 System-wide grammar correction and AI assistant for Android. Type `?fix` at the end of any text to correct it, or `?ask` to ask a question. Powered by OpenRouter -- on the free models router by default, or on any model you pick in Settings.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/settings.jpg" width="31%" alt="Settings: service status, API key, model picker and a ?fix example" />
+  <img src="docs/screenshots/about.jpg" width="31%" alt="About: commands and model selection" />
+  <img src="docs/screenshots/privacy.jpg" width="31%" alt="About: privacy, security and license" />
+</p>
+
 ## How It Works
 
 WordWise registers as an **Android Accessibility Service** and listens for `TYPE_VIEW_TEXT_CHANGED` events across all running applications. It recognizes two commands:
@@ -32,22 +40,22 @@ Sideload the APK onto your device.
 ### 2. Enter Your OpenRouter API Key
 
 1. Get a free API key at [openrouter.ai/keys](https://openrouter.ai/keys) -- no credit card required.
-2. Open WordWise, paste your key into the **API Key** field, and tap **Save API Key**.
+2. Open WordWise, paste your key into the **API key** field, and tap **Save key**.
 3. The key is encrypted and persisted on-device using `EncryptedSharedPreferences` (AES-256-GCM for values, AES-256-SIV for keys).
 
 ### 3. Enable the Accessibility Service
 
-1. In WordWise, tap **Open Accessibility Settings**.
+1. In WordWise, tap **Enable** in the service card.
 2. Find **WordWise** in the list of installed services.
 3. Toggle the switch to **On**.
-4. WordWise displays its live status (Enabled / Disabled) on the main screen via `checkAccessibilityStatus()`.
+4. WordWise shows the live status (**Service active** / **Service paused**) in the main screen card via `checkAccessibilityStatus()`.
 
 ### 4. Pick a Model (Optional)
 
 Out of the box WordWise runs on `openrouter/free`, OpenRouter's free models router, which costs nothing. In **Settings** you can switch to any other model:
 
 - **Searchable dropdown** -- the catalog is fetched from OpenRouter's model list and filtered by what you type. Tapping a row fills the field below with that `vendor/model` path.
-- **Paste field** -- any `vendor/model` path can be typed or pasted directly, including a `:free` or `:variant` suffix. **SAVE MODEL** validates and persists it; an invalid path is rejected instead of silently falling back.
+- **Paste field** -- any `vendor/model` path can be typed or pasted directly, including a `:free` or `:variant` suffix. **Save model** validates and persists it; an invalid path is rejected instead of silently falling back.
 - **Clearing the field and saving** returns you to the free router.
 
 The catalog is cached in memory for an hour, so browsing models does not re-hit OpenRouter every time. It is fetched without your API key, because the endpoint is public -- see [Security & Privacy](#security--privacy).
