@@ -2,6 +2,14 @@
 
 System-wide grammar correction and AI assistant for Android. Type `?fix` at the end of any text to correct it, or `?ask` to ask a question. Powered by OpenRouter -- on the free models router by default, or on any model you pick in Settings.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/settings.jpg" width="31%" alt="Settings: service status, API key, model picker and a ?fix example" />
+  <img src="docs/screenshots/about.jpg" width="31%" alt="About: commands and model selection" />
+  <img src="docs/screenshots/privacy.jpg" width="31%" alt="About: privacy, security and license" />
+</p>
+
 ## How It Works
 
 WordWise registers as an **Android Accessibility Service** and listens for `TYPE_VIEW_TEXT_CHANGED` events across all running applications. It recognizes two commands:
@@ -32,25 +40,25 @@ Sideload the APK onto your device.
 ### 2. Enter Your OpenRouter API Key
 
 1. Get a free API key at [openrouter.ai/keys](https://openrouter.ai/keys) -- no credit card required.
-2. Open WordWise, paste your key into the **API Key** field, and tap **Save API Key**.
+2. Open WordWise, paste your key into the **API key** field, and tap **Save key**.
 3. The key is encrypted and persisted on-device using `EncryptedSharedPreferences` (AES-256-GCM for values, AES-256-SIV for keys).
 
 ### 3. Enable the Accessibility Service
 
-1. In WordWise, tap **Open Accessibility Settings**.
+1. In WordWise, tap **Enable** in the service card.
 2. Find **WordWise** in the list of installed services.
 3. Toggle the switch to **On**.
-4. WordWise displays its live status (Enabled / Disabled) on the main screen via `checkAccessibilityStatus()`.
+4. WordWise shows the live status (**Service active** / **Service paused**) in the main screen card via `checkAccessibilityStatus()`.
 
 ### 4. Pick a Model (Optional)
 
 Out of the box WordWise runs on `openrouter/free`, OpenRouter's free models router, which costs nothing. In **Settings** you can switch to any other model:
 
 - **Searchable dropdown** -- the catalog is fetched from OpenRouter's model list and filtered by what you type. Tapping a row fills the field below with that `vendor/model` path.
-- **Paste field** -- any `vendor/model` path can be typed or pasted directly, including a `:free` or `:variant` suffix. **SAVE MODEL** validates and persists it; an invalid path is rejected instead of silently falling back.
+- **Paste field** -- any `vendor/model` path can be typed or pasted directly, including a `:free` or `:variant` suffix. **Save model** validates and persists it; an invalid path is rejected instead of silently falling back.
 - **Clearing the field and saving** returns you to the free router.
 
-The catalog is cached in memory for an hour, so browsing themes does not re-hit OpenRouter every time. It is fetched without your API key, because the endpoint is public -- see [Security & Privacy](#security--privacy).
+The catalog is cached in memory for an hour, so browsing models does not re-hit OpenRouter every time. It is fetched without your API key, because the endpoint is public -- see [Security & Privacy](#security--privacy).
 
 > **Most models on OpenRouter are paid.** Anything you select bills your own OpenRouter account at that provider's rate -- WordWise adds no cost of its own. If a model needs a subscription or is otherwise unavailable to your key, OpenRouter returns an error and WordWise leaves your text untouched.
 
@@ -92,22 +100,13 @@ Quantum entanglement is a phenomenon where two particles become linked so that m
 - If the API returns the same text unchanged, a "No corrections needed" message appears.
 - If the free-tier **rate limit (HTTP 429)** is hit, WordWise retries once after 3 seconds, then shows a "try again shortly" message.
 
-### Themes
-
-WordWise uses the Poet pastel design system. In **Settings** you can pick:
-
-- **Accent color** -- four pastel swatches: lavender, mint, peach, and sky.
-- **Canvas tint** -- three background tints: **Lavender**, **Cream**, and **Sage**.
-
-Both apply instantly via CSS variables (no restart) and are persisted in preferences. The Android status bar follows the chosen accent.
-
 ## Security & Privacy
 
 | Concern | Implementation |
 |---|---|
 | **Key at rest** | Your OpenRouter key is stored with `EncryptedSharedPreferences` (AES-256-GCM for values, AES-256-SIV for keys). The master key lives in the device Keystore and never leaves it. |
 | **Key is write-only** | The key is never rendered back into the settings page HTML -- there is no way to read it out of the app. Once saved, the settings screen reports only that a key exists (`WwNative.hasApiKey()`), and the API key field starts empty. |
-| **Local server is display-only** | The embedded Ktor server on `127.0.0.1:8977` exposes no mutating routes and no secrets -- it serves the shell, the settings/about screens, status JSON, and the public model catalog. Reading the key and saving the key, model or theme all go through the app's own WebView bridge (`WwNative`), never over the local HTTP socket. |
+| **Local server is display-only** | The embedded Ktor server on `127.0.0.1:8977` exposes no mutating routes and no secrets -- it serves the shell, the settings/about screens, status JSON, and the public model catalog. Reading the key and saving the key or model all go through the app's own WebView bridge (`WwNative`), never over the local HTTP socket. |
 | **Key in transit** | Sent via the `Authorization: Bearer` request header (never in the URL, so it cannot leak into request logs) to `openrouter.ai` over TLS 1.3. |
 | **Backups** | The encrypted key store is excluded from Auto Backup and device-to-device transfer (`backup_rules.xml` / `data_extraction_rules.xml`) -- its master key lives in the device Keystore and cannot travel with a backup. |
 | **Network policy** | `android:networkSecurityConfig` explicitly blocks cleartext traffic -- only TLS connections are permitted. System certificate store is used for trust anchors. |
@@ -120,7 +119,7 @@ Both apply instantly via CSS variables (no restart) and are persisted in prefere
 
 WordWise follows a minimal **Activity + Service** pattern (not MVVM -- there are no `ViewModel` or `LiveData`/`StateFlow` classes).
 
-The configuration UI is an **htmx web frontend** served by an **embedded Ktor server** (`127.0.0.1:8977`, CIO engine) into a fullscreen WebView -- the same architecture and pastel design system as PoetMusic. The server is display-only: it renders pages and status JSON, while every settings read and write goes through the `WwNative` WebView bridge. See `docs/FRONTEND_MIGRATION.md` for the full map.
+The configuration UI is an **htmx web frontend** served by an **embedded Ktor server** (`127.0.0.1:8977`, CIO engine) into a fullscreen WebView -- the same architecture as PoetMusic, in the single dark Ink theme. The server is display-only: it renders pages and status JSON, while every settings read and write goes through the `WwNative` WebView bridge. See `docs/FRONTEND_MIGRATION.md` for the full map.
 
 ```
 +-----------------------------------------------------------+
@@ -158,11 +157,11 @@ The configuration UI is an **htmx web frontend** served by an **embedded Ktor se
 | `ModelId` | `network/ModelId.kt` | Pure-Kotlin validation for `vendor/model[:variant]` paths. A blank entry is valid and resolves to `openrouter/free` -- that is how a cleared field returns to the free router. Android-free so it is unit-testable on the JVM. |
 | `ModelCatalog` | `network/ModelCatalog.kt` | Fetches the public `GET /api/v1/models` (unauthenticated) and keeps only text-output models, trimming the catalog from ~464 entries to ~156. Results are cached for an hour behind a single-flight lock. Used by the model picker. |
 | `ApiKeyRepository` | `ApiKeyRepository.kt` | Reads and writes the OpenRouter API key via `EncryptedSharedPreferences`. Single key (`api_key_openrouter`) stored in a preferences file named `secret_keys`. |
-| `MainActivity` | `MainActivity.kt` | Launcher activity. Fullscreen WebView hosting the htmx frontend; opens external links in the browser, drives the status-bar color from the accent, and forwards the hardware back button to `wwBack()` in JS. Also hosts `WwNativeBridge`, the one JS-to-native trust boundary (`hasApiKey`, `saveApiKey`, `getModel`, `setModel`, `getTheme`, `setTheme`). |
+| `MainActivity` | `MainActivity.kt` | Launcher activity. Fullscreen WebView hosting the htmx frontend; opens external links in the browser, sets the status bar to the Ink canvas color, and forwards the hardware back button to `wwBack()` in JS. Also hosts `WwNativeBridge`, the one JS-to-native trust boundary (`hasApiKey`, `saveApiKey`, `clearApiKey`, `getModel`, `setModel`, `openAccessibilitySettings`). |
 | `WordWiseApp` | `WordWiseApp.kt` | `Application` subclass; starts the embedded Ktor server before the WebView exists. |
 | `WwServer` | `server/WwServer.kt` | Embedded Ktor (CIO) server on `127.0.0.1:8977`. Read-only: serves the shell, screens, assets, status JSON, and the cached public `/api/models` catalog. It exposes no mutating routes and no secrets. |
-| `Shell` / `Views` | `server/Shell.kt`, `server/Views.kt` | Poet design-system CSS/JS shell (Outfit font, pastel accents, canvas tints, toasts, model search) and the server-rendered Home/Settings screens. |
-| `Prefs` | `data/Prefs.kt` | Plain SharedPreferences for accent, canvas tint, and the selected model. |
+| `Shell` / `Views` | `server/Shell.kt`, `server/Views.kt` | Ink design-system CSS/JS shell (Outfit font, dark Ink canvas, toasts, model search) and the server-rendered Home/Settings screens. |
+| `Prefs` | `data/Prefs.kt` | Plain SharedPreferences for the selected model. |
 
 ### Prompts
 
@@ -223,7 +222,7 @@ Bundled web assets: `htmx.min.js`, `outfit-latin.woff2`, `outfit-latin-ext.woff2
 
 ## Tests
 
-139 JVM unit tests plus 15 instrumented tests.
+156 JVM unit tests plus 15 instrumented tests.
 
 ```bash
 ./gradlew testDebugUnitTest          # JVM (no device needed)
@@ -277,7 +276,7 @@ stub, which is what lets the UI state machine be tested at all.
 - **Networking**: OkHttp 4.12.0 (OpenRouter), embedded Ktor 2.3.13 CIO server (frontend)
 - **Serialization**: kotlinx-serialization-json 1.6.3
 - **Coroutines**: kotlinx-coroutines-android 1.7.3
-- **UI**: htmx frontend in a WebView, Poet pastel design system (Outfit font, 4 accents x 3 canvas tints)
+- **UI**: htmx frontend in a WebView, single dark Ink theme (Outfit font)
 - **Secure storage**: EncryptedSharedPreferences (AES-256-GCM + AES-256-SIV)
 - **Architecture**: Activity + Service (not MVVM)
 - **ProGuard**: Minification enabled for release builds

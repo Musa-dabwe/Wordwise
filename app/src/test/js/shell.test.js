@@ -1,6 +1,6 @@
 // Extracts the inline <script> from Shell.kt (stubbing the Kotlin
 // interpolations), syntax-checks it with `node --check`, evals it under the
-// harness DOM, and asserts the shipped key-state/model/theme behaviors.
+// harness DOM, and asserts the shipped key-state/model behaviors.
 'use strict';
 
 const test = require('node:test');
@@ -27,9 +27,6 @@ function extractShellJs() {
   const m = src.match(/return """([\s\S]*?)"""/);
   assert.ok(m, 'raw string body not found in Shell.kt');
   const raw = m[1]
-    .split('${Themes.styleVars(themeKey)}').join('')
-    .split('${Themes.toJs()}').join('{}')
-    .split('${jsonStr(themeKey)}').join('"peach"')
     .split('${jsonStr(ModelId.DEFAULT)}').join('"openrouter/free"');
   const sm = raw.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(sm, 'inline <script> block not found');
@@ -55,28 +52,22 @@ let ctx;
 function loadScript(bridge) {
   ctx = install();
   globalThis.WwNative = bridge; // harness aliases window === globalThis
-  // Seeded AFTER eval: the extracted script runs `var WW_THEMES = {}` (the
-  // extraction stub), so seeding first would be clobbered.
   (0, eval)(JS); // indirect eval: vars/functions land on globalThis, like a <script>
-  globalThis.WW_THEMES = {
-    peach: { name: 'Peach', swatch: '#ffc9b3', statusBar: '#ffc9b3', vars: { '--bg': '#fff5f0' } },
-    slate: { name: 'Slate', swatch: '#4a5568', statusBar: '#4a5568', vars: { '--bg': '#1a202c' } },
-  };
   return ctx;
 }
 
-const SAVED = '✓ Key saved securely.';
-const REPLACE_HINT = 'A key is saved on this device. Paste a new one to replace it.';
+const SAVED = 'Key saved';
+const REPLACE_HINT = 'A key is saved. Paste a new one to replace it.';
 const $ = id => ctx.document.getElementById(id);
 
 // ---------- key state machine ----------
 
-test('1 fresh screen with no key: empty note, SAVE button, remove hidden', () => {
+test('1 fresh screen with no key: empty note, Save key button, remove hidden', () => {
   const bridge = makeBridge();
   loadScript(bridge);
   wwRefreshKeyState();
   assert.strictEqual($('key-state').textContent, '');
-  assert.strictEqual($('save-btn').textContent, 'SAVE API KEY');
+  assert.strictEqual($('save-btn').textContent, 'Save key');
   assert.strictEqual($('key-remove').style.display, 'none');
 });
 
@@ -89,10 +80,11 @@ test('2 BUG: save with no prior key shows SAVED note, not the replace hint', () 
   // KEY_REPLACE_HINT, reading as "your old key is still here".
   assert.strictEqual($('key-state').textContent, SAVED);
   assert.notStrictEqual($('key-state').textContent, REPLACE_HINT);
-  assert.strictEqual($('save-btn').textContent, 'Saved ✓');
+  assert.strictEqual($('save-btn').textContent, 'Saved');
+  assert.strictEqual($('toast').textContent, 'Key saved');
 });
 
-test('3 save with existing key: SAVED note, button becomes REPLACE after 1700ms', () => {
+test('3 save with existing key: SAVED note, button becomes Replace key after 1700ms', () => {
   const bridge = makeBridge();
   bridge.hasKey = true;
   loadScript(bridge);
@@ -100,7 +92,7 @@ test('3 save with existing key: SAVED note, button becomes REPLACE after 1700ms'
   wwSaveKey();
   assert.strictEqual($('key-state').textContent, SAVED);
   mock.timers.tick(1700);
-  assert.strictEqual($('save-btn').textContent, 'REPLACE API KEY');
+  assert.strictEqual($('save-btn').textContent, 'Replace key');
   assert.strictEqual($('key-remove').style.display, 'inline-block');
 });
 
@@ -113,7 +105,7 @@ test('4 remove confirmed: clearApiKey called, state reset', () => {
   wwRemoveKey();
   assert.strictEqual(bridge.clearApiKeyCalls, 1);
   assert.strictEqual($('key-state').textContent, '');
-  assert.strictEqual($('save-btn').textContent, 'SAVE API KEY');
+  assert.strictEqual($('save-btn').textContent, 'Save key');
   assert.strictEqual($('key-remove').style.display, 'none');
 });
 
@@ -126,7 +118,7 @@ test('5 remove declined: clearApiKey NOT called, state unchanged', () => {
   wwRemoveKey();
   assert.strictEqual(bridge.clearApiKeyCalls, 0);
   assert.strictEqual($('key-state').textContent, REPLACE_HINT);
-  assert.strictEqual($('save-btn').textContent, 'REPLACE API KEY');
+  assert.strictEqual($('save-btn').textContent, 'Replace key');
   assert.strictEqual($('key-remove').style.display, 'inline-block');
   globalThis.__confirmAnswer = true;
 });
@@ -135,12 +127,12 @@ test('6 BUG: save then remove inside 1700ms window leaves correct final label', 
   const bridge = makeBridge();
   loadScript(bridge);
   $('key-input').value = 'sk-x';
-  wwSaveKey();            // arms the 1700ms "Saved ✓" reset timer
+  wwSaveKey();            // arms the 1700ms "Saved" reset timer
   globalThis.__confirmAnswer = true;
   wwRemoveKey();          // must clear that timer / re-render
   mock.timers.tick(1700); // any stale timer would now clobber the label
   assert.strictEqual(bridge.clearApiKeyCalls, 1);
-  assert.strictEqual($('save-btn').textContent, 'SAVE API KEY'); // not stale REPLACE
+  assert.strictEqual($('save-btn').textContent, 'Save key'); // not stale Replace key
   assert.strictEqual($('key-state').textContent, '');
 });
 
@@ -152,7 +144,7 @@ test('7 failed save shows error toast, note and button unchanged', () => {
   wwSaveKey();
   assert.strictEqual($('toast').textContent, 'invalid key');
   assert.strictEqual($('key-state').textContent, '');
-  assert.strictEqual($('save-btn').textContent, 'SAVE API KEY');
+  assert.strictEqual($('save-btn').textContent, 'Save key');
   assert.strictEqual(bridge.hasKey, false);
 });
 
@@ -161,12 +153,12 @@ test('8 missing bridge: every function degrades without throwing', () => {
   delete globalThis.WwNative;
   const fns = [
     () => wwRefreshKeyState(), () => wwSaveKey(), () => wwRemoveKey(),
-    () => wwKeyButtonLabel(), () => wwSetTheme('peach'), () => wwPoll(),
+    () => wwKeyButtonLabel(), () => wwPoll(),
     () => wwOpenAccessibility(), () => wwBack(), () => wwCloseDrops(),
     () => wwGo('/screens/home'),
   ];
   for (const fn of fns) assert.doesNotThrow(fn);
-  assert.strictEqual(wwKeyButtonLabel(), 'SAVE API KEY');
+  assert.strictEqual(wwKeyButtonLabel(), 'Save key');
 });
 
 // ---------- model picker ----------
@@ -244,33 +236,67 @@ test('12 wwSetModelField syncs label field and checkmarks', () => {
   assert.strictEqual($('model-label').textContent, 'a/b');
 });
 
-// ---------- theme / status ----------
-
-test('13 wwSetTheme updates bridge, swatch, name, checkmark; unknown key errors', () => {
-  const bridge = makeBridge({ knownThemes: ['peach', 'slate'] });
-  loadScript(bridge);
-  wwSetTheme('slate');
-  assert.deepStrictEqual(bridge.setThemeCalls, ['slate']);
-  assert.strictEqual($('theme-name').textContent, 'Slate');
-  assert.strictEqual($('theme-swatch').style.background, '#4a5568');
-  const rows = ctx.document.querySelectorAll('#theme-drop .ww-row');
-  assert.strictEqual(rows[0].querySelector('.check').style.visibility, 'hidden');
-  assert.strictEqual(rows[1].querySelector('.check').style.visibility, 'visible');
-  // unknown key: bridge returns error, nothing is applied
-  wwSetTheme('nope');
-  assert.strictEqual($('toast').textContent, 'Unknown theme');
-  assert.strictEqual(window.WW.theme, 'slate');
-  assert.strictEqual($('theme-name').textContent, 'Slate');
-});
+// ---------- status ----------
 
 test('14 wwApplyStatus handles {enabled} shape (no hasKey anymore)', () => {
   loadScript(makeBridge());
   wwApplyStatus({ enabled: true });
   assert.ok($('status-dot').classList.contains('on'));
-  assert.strictEqual($('status-label').textContent, 'SERVICE ACTIVE');
-  assert.strictEqual($('status-btn').textContent, 'Enabled ✓');
+  assert.strictEqual($('status-label').textContent, 'Service active');
+  assert.strictEqual($('status-btn').textContent, 'Manage');
   wwApplyStatus({ enabled: false });
   assert.ok(!$('status-dot').classList.contains('on'));
-  assert.strictEqual($('status-label').textContent, 'SERVICE PAUSED');
+  assert.strictEqual($('status-label').textContent, 'Service paused');
   assert.strictEqual($('status-btn').textContent, 'Enable');
+});
+
+// ---------- API key eye toggle ----------
+
+test('15 wwToggleKey toggles the revealed class and aria, never button text', () => {
+  loadScript(makeBridge());
+  const eye = ctx.document.querySelector('.key-eye');
+  const input = $('key-input');
+  input.type = 'password';
+  wwToggleKey(eye);
+  assert.strictEqual(input.type, 'text');
+  assert.ok(eye.classList.contains('revealed'));
+  assert.strictEqual(eye.getAttribute('aria-pressed'), 'true');
+  assert.strictEqual(eye.getAttribute('aria-label'), 'Hide API key');
+  assert.strictEqual(eye.textContent, '');
+  wwToggleKey(eye);
+  assert.strictEqual(input.type, 'password');
+  assert.ok(!eye.classList.contains('revealed'));
+  assert.strictEqual(eye.getAttribute('aria-pressed'), 'false');
+  assert.strictEqual(eye.getAttribute('aria-label'), 'Show API key');
+  assert.strictEqual(eye.textContent, '');
+  // Saving resets the reveal through the class, not textContent.
+  wwToggleKey(eye);
+  $('key-input').value = 'sk-test';
+  wwSaveKey();
+  assert.strictEqual($('key-input').type, 'password');
+  assert.ok(!eye.classList.contains('revealed'));
+  assert.strictEqual(eye.getAttribute('aria-pressed'), 'false');
+  assert.strictEqual(eye.getAttribute('aria-label'), 'Show API key');
+});
+
+test('16 wwChooseModel toast uses sentence-case Save model copy', () => {
+  loadScript(makeBridge());
+  const b = ctx.document.createElement('button');
+  b.setAttribute('data-id', 'a/b');
+  wwChooseModel({ currentTarget: b });
+  assert.strictEqual($('model-input').value, 'a/b');
+  assert.strictEqual($('toast').textContent, 'Model selected — tap Save model to apply');
+});
+
+test('17 rendered model row check contains an svg child', () => {
+  loadScript(makeBridge());
+  globalThis.WW_MODELS = [{ id: 'openrouter/free', name: 'Free Models Router', free: true }];
+  $('model-search').value = '';
+  $('model-input').value = 'openrouter/free';
+  wwFilterModels();
+  const row = $('model-rows').querySelector('.ww-row');
+  assert.ok(row, 'a model row must be rendered');
+  const check = row.querySelector('.check');
+  assert.ok(check, 'the model row must have a check element');
+  assert.ok(check.querySelector('svg') !== null, 'the check element must contain an svg child');
 });

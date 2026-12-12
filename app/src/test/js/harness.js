@@ -155,27 +155,12 @@ function freshDocument() {
 
   // Model picker
   node('div', 'model-drop').className = 'ww-drop';
-  const rows = node('div', 'model-rows');
+  node('div', 'model-rows');
   node('input', 'model-search');
   node('input', 'model-input');
   node('span', 'model-label');
   node('div', 'model-empty');
   node('button', 'model-save');
-
-  // Theme picker
-  const themeDrop = node('div', 'theme-drop');
-  themeDrop.className = 'ww-drop';
-  node('span', 'theme-name');
-  node('div', 'theme-swatch');
-  for (const k of ['peach', 'slate']) {
-    const row = new El('button');
-    row.className = 'ww-row';
-    row.setAttribute('data-k', k);
-    const check = new El('span');
-    check.className = 'check';
-    row.appendChild(check);
-    themeDrop.appendChild(row);
-  }
 
   // Status pill
   node('div', 'status-dot');
@@ -194,7 +179,6 @@ function freshDocument() {
     addEventListener(t, fn) { (this._listeners[t] = this._listeners[t] || []).push(fn); },
     dispatchEvent(ev) { (this._listeners[ev.type] || []).forEach(fn => fn(ev)); return true; },
   };
-  void rows;
   return document;
 }
 
@@ -228,26 +212,15 @@ function makeBridge(over = {}) {
   const state = {
     hasKey: false,
     model: 'openrouter/free',
-    theme: 'peach',
     saveApiKeyCalls: [],
     clearApiKeyCalls: 0,
-    setThemeCalls: [],
     setModelCalls: [],
     hasApiKey() { return this.hasKey; },
     saveApiKey(key) { this.saveApiKeyCalls.push(key); if (over.saveErr) return over.saveErr; this.hasKey = true; return ''; },
     clearApiKey() { this.clearApiKeyCalls++; if (over.clearErr) return over.clearErr; this.hasKey = false; return ''; },
     getModel() { return this.model; },
     setModel(id) { this.setModelCalls.push(id); this.model = id; return ''; },
-    getTheme() { return this.theme; },
-    setTheme(key) {
-      this.setThemeCalls.push(key);
-      if (over.themeErr) return over.themeErr;
-      if (over.knownThemes && !over.knownThemes.includes(key)) return 'Unknown theme';
-      this.theme = key;
-      return '';
-    },
     openAccessibilitySettings() {},
-    setStatusBarColor(hex) { this.statusBarCalls = (this.statusBarCalls || []).concat(hex); },
   };
   return state;
 }

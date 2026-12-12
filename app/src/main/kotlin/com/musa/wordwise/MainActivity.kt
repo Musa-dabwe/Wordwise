@@ -28,7 +28,6 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.musa.wordwise.data.ApiKeyRepository
 import com.musa.wordwise.data.Prefs
 import com.musa.wordwise.network.ModelId
-import com.musa.wordwise.server.Themes
 import com.musa.wordwise.server.WwServer
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -83,14 +82,13 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Status bar follows the selected pastel theme's canvas color.
-        applyStatusBarColor(Themes.byKey(Prefs.getTheme(this)).statusBar)
+        applyStatusBarColor("#060606")
 
         web = WebView(this)
         with(web.settings) {
             javaScriptEnabled = true
             domStorageEnabled = true
-            // Pinch and double-tap zoom would stretch the fixed pastel layout;
+            // Pinch and double-tap zoom would stretch the fixed Ink layout;
             // the viewport meta and touch-action CSS in Shell.kt back this up.
             setSupportZoom(false)
             builtInZoomControls = false
@@ -194,7 +192,6 @@ class MainActivity : AppCompatActivity() {
     private fun applyStatusBarColor(hex: String) {
         val color = runCatching { Color.parseColor(hex) }.getOrNull() ?: return
         window.statusBarColor = color
-        // Pastel accents are light, so keep the status bar icons dark.
         val luminance = (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255.0
         WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = luminance > 0.5
     }
@@ -262,25 +259,7 @@ class MainActivity : AppCompatActivity() {
                 is ModelId.Result.Invalid -> result.reason
             }
 
-        // ---------- theme ----------
-
-        @JavascriptInterface
-        fun getTheme(): String = Prefs.getTheme(this@MainActivity)
-
-        @JavascriptInterface
-        fun setTheme(key: String): String {
-            if (key !in Themes.KEYS) return "Unknown theme"
-            Prefs.setTheme(this@MainActivity, key)
-            runOnUiThread { applyStatusBarColor(Themes.byKey(key).statusBar) }
-            return ""
-        }
-
         // ---------- native chrome ----------
-
-        @JavascriptInterface
-        fun setStatusBarColor(hex: String) {
-            runOnUiThread { if (!isDestroyed) applyStatusBarColor(hex) }
-        }
 
         @JavascriptInterface
         fun openAccessibilitySettings() {

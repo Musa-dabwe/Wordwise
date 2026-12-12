@@ -12,7 +12,7 @@ import android.content.Context
 import com.musa.wordwise.network.ModelId
 
 /**
- * Non-secret app settings (theme, chosen OpenRouter model) in plain
+ * Non-secret app settings (chosen OpenRouter model) in plain
  * SharedPreferences. The OpenRouter API key lives in [ApiKeyRepository].
  *
  * The model is public information — it is only ever sent to OpenRouter and
@@ -23,20 +23,10 @@ import com.musa.wordwise.network.ModelId
 object Prefs {
 
     private const val PREFS_NAME = "wordwise_prefs"
-    private const val KEY_THEME = "selected_theme"
     private const val KEY_MODEL = "selected_model"
-
-    const val DEFAULT_THEME = "peach"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-
-    fun getTheme(context: Context): String =
-        prefs(context).getString(KEY_THEME, DEFAULT_THEME) ?: DEFAULT_THEME
-
-    fun setTheme(context: Context, theme: String) {
-        prefs(context).edit().putString(KEY_THEME, theme).apply()
-    }
 
     /**
      * The user's chosen OpenRouter model, or [ModelId.DEFAULT] when unset.
